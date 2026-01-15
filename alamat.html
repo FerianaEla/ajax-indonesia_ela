@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manajemen Alamat - CRUD AJAX Indonesia</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background: #f3f6ff;
+        margin: 0;
+        padding: 0;
+        background: url("img/bg.jpg") no-repeat center center fixed;
+        background-size: cover;
+      }
+
+      header {
+        background: #0d47a1;
+        color: white;
+        padding: 16px;
+        text-align: center;
+        font-size: 22px;
+        font-weight: 600;
+      }
+
+      main {
+        max-width: 900px;
+        margin: 40px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      h2 {
+        margin-bottom: 20px;
+        font-size: 22px;
+      }
+
+      label {
+        font-weight: 500;
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      select,
+      input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        font-size: 14px;
+      }
+
+      button {
+        background: #1565c0;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: transform 0.2s, background 0.2s;
+      }
+
+      button:hover {
+        background: #0d47a1;
+        transform: scale(1.05);
+      }
+
+      /* === TABEL DENGAN GARIS PEMBATAS === */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        border: 1px solid #ccc; /* garis luar tabel */
+        background: white; /* tabel tidak transparan */
+      }
+
+      table th,
+      table td {
+        border: 1px solid #ccc; /* garis antar sel */
+        text-align: center; /* rata tengah semua teks */
+        padding: 10px;
+        font-size: 14px;
+      }
+
+      table th {
+        background: #1565c0;
+        color: white;
+        font-weight: bold;
+      }
+
+      tbody tr:nth-child(even) {
+        background: #f8f9ff;
+      }
+
+      tbody tr:hover {
+        background: #e3f2fd;
+        transition: 0.3s;
+      }
+
+      .aksi {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .aksi button {
+        padding: 6px 12px;
+        font-size: 13px;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .edit {
+        background: #ffb300;
+      }
+
+      .delete {
+        background: #d32f2f;
+      }
+
+      .edit:hover {
+        background: #ffa000;
+      }
+
+      .delete:hover {
+        background: #b71c1c;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+        text-decoration: none;
+        color: #1565c0;
+        font-weight: 500;
+      }
+
+      /* === ANIMASI MUNCUL DARI BAWAH === */
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      tbody tr {
+        animation: fadeInUp 0.5s ease forwards;
+      }
+
+      /* === INPUT PENCARIAN === */
+      #searchBox {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #aaa;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-size: 14px;
+      }
+
+      #searchBox:focus {
+        outline: none;
+        border-color: #1565c0;
+        box-shadow: 0 0 6px rgba(21, 101, 192, 0.3);
+      }
+      /* === ANIMASI MUNCUL DARI BAWAH (untuk kotak utama) === */
+      @keyframes fadeInUpMain {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      main {
+        max-width: 900px;
+        margin: 40px auto;
+        background: rgba(255, 255, 255, 0.75); /* transparan lembut */
+        backdrop-filter: blur(10px); /* efek kaca buram */
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+
+        /* animasi muncul dari bawah */
+        opacity: 0;
+        animation: fadeInUpMain 0.8s ease-out forwards;
+      }
+      label {
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        margin-bottom: 6px;
+        font-size: 15px;
+      }
+
+      label i {
+        color: #1565c0;
+        margin-right: 8px;
+        font-size: 16px;
+      }
+
+      button i {
+        margin-right: 8px;
+        font-size: 15px;
+      }
+
+      button {
+        background: #1565c0;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        cursor: pointer;
+        font-weight: 500;
+        font-size: 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+      }
+
+      button:hover {
+        background: #0d47a1;
+        transform: scale(1.05);
+      }
+      button:active i {
+        transform: rotate(-20deg);
+        transition: transform 0.1s;
+      }
+      h2 {
+        display: flex;
+        align-items: center;
+        font-size: 24px;
+        font-weight: 600;
+        color: #0d47a1;
+        margin-bottom: 20px;
+        gap: 10px;
+        animation: fadeInDown 0.6s ease-out;
+      }
+
+      h2 i {
+        color: #1565c0;
+        font-size: 26px;
+      }
+
+      /* Animasi muncul dari atas */
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      header.animated-header {
+        background: linear-gradient(90deg, #0d47a1, #2c64c8);
+        color: white;
+        text-align: center;
+        padding: 6px 0; /* lebih kecil lagi */
+        font-family: "Poppins", sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        position: relative;
+        overflow: hidden;
+        height: 45px; /* header lebih pendek */
+      }
+
+      /* teks dan ikon */
+      header.animated-header h1 {
+        font-size: 18px; /* kecil tapi tetap jelas */
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        animation: float 3s ease-in-out infinite;
+      }
+
+      header.animated-header i {
+        font-size: 20px; /* ikon disesuaikan */
+        animation: floatIcon 3s ease-in-out infinite alternate;
+      }
+
+      /* efek kilau berjalan */
+      header.animated-header::before {
+        content: "";
+        position: absolute;
+        width: 200%;
+        height: 100%;
+        background: linear-gradient(
+          120deg,
+          rgba(255, 255, 255, 0.15) 0%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        top: 0;
+        left: -100%;
+        animation: shine 6s linear infinite;
+      }
+
+      /* animasi lembut */
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-2px);
+        }
+      }
+
+      @keyframes floatIcon {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-3px) rotate(2deg);
+        }
+      }
+
+      @keyframes shine {
+        0% {
+          left: -100%;
+        }
+        100% {
+          left: 100%;
+        }
+      }
+      canvas#particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0; /* di bawah konten utama */
+        pointer-events: none; /* biar tidak ganggu klik */
+      }
+      body {
+        position: relative;
+        z-index: 1;
+      }
+      header,
+      main {
+        position: relative;
+        z-index: 2; /* di atas partikel */
+      }
+    </style>
+  </head>
+
+  <body>
+    <canvas id="particles"></canvas>
+
+    <header class="animated-header">
+      <h1>
+        <i class="fas fa-map-marked-alt"></i>
+        Sistem Data Wilayah Indonesia
+      </h1>
+    </header>
+
+    <main>
+      <a href="index.html" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
+      </a>
+
+      <h2><i class="fa-solid fa-plus-circle"></i> Tambah Alamat</h2>
+
+      <form id="formAlamat">
+        <input type="hidden" id="alamat_id" name="id" />
+
+        <label for="provinsi"
+          ><i class="fa-solid fa-globe"></i> Provinsi:</label
+        >
+        <select id="provinsi" name="provinsi_id" required>
+          <option value="">Pilih Provinsi...</option>
+        </select>
+
+        <label for="kabupaten"
+          ><i class="fa-solid fa-city"></i> Kabupaten:</label
+        >
+        <select id="kabupaten" name="kabupaten_id" required>
+          <option value="">Pilih Kabupaten...</option>
+        </select>
+
+        <label for="kecamatan"
+          ><i class="fa-solid fa-map"></i> Kecamatan:</label
+        >
+        <select id="kecamatan" name="kecamatan_id" required>
+          <option value="">Pilih Kecamatan...</option>
+        </select>
+
+        <label for="kelurahan"
+          ><i class="fa-solid fa-location-dot"></i> Kelurahan:</label
+        >
+        <select id="kelurahan" name="kelurahan_id" required>
+          <option value="">Pilih Kelurahan...</option>
+        </select>
+
+        <label for="jalan"><i class="fa-solid fa-road"></i> Nama Jalan:</label>
+        <input
+          type="text"
+          id="jalan"
+          name="jalan"
+          placeholder="Contoh: Jl. Melati No.12"
+          required
+        />
+
+        <button type="submit" id="btnSimpan">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Alamat
+        </button>
+      </form>
+
+      <h2><i class="fa-solid fa-address-book"></i> Daftar Alamat</h2>
+
+      <input
+        type="text"
+        id="searchBox"
+        placeholder="🔍 Cari berdasarkan provinsi, kabupaten, atau nama jalan..."
+      />
+
+      <table id="tabelAlamat">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Provinsi</th>
+            <th>Kabupaten</th>
+            <th>Kecamatan</th>
+            <th>Kelurahan</th>
+            <th>Jalan</th>
+            <th>Tanggal</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </main>
+
+    <script>
+      // ================== LOAD DATA WILAYAH ===================
+      window.addEventListener("DOMContentLoaded", () => {
+        loadProvinsi();
+        loadData();
+      });
+
+      function loadProvinsi() {
+        fetch("php/get_data.php?type=provinsi")
+          .then((res) => res.text())
+          .then(
+            (data) => (document.getElementById("provinsi").innerHTML = data)
+          );
+      }
+
+      document
+        .getElementById("provinsi")
+        .addEventListener("change", function () {
+          let id = this.value;
+          fetch("php/get_data.php?type=kabupaten&provinsi_id=" + id)
+            .then((res) => res.text())
+            .then(
+              (data) => (document.getElementById("kabupaten").innerHTML = data)
+            );
+        });
+
+      document
+        .getElementById("kabupaten")
+        .addEventListener("change", function () {
+          let id = this.value;
+          fetch("php/get_data.php?type=kecamatan&kabupaten_id=" + id)
+            .then((res) => res.text())
+            .then(
+              (data) => (document.getElementById("kecamatan").innerHTML = data)
+            );
+        });
+
+      document
+        .getElementById("kecamatan")
+        .addEventListener("change", function () {
+          let id = this.value;
+          fetch("php/get_data.php?type=kelurahan&kecamatan_id=" + id)
+            .then((res) => res.text())
+            .then(
+              (data) => (document.getElementById("kelurahan").innerHTML = data)
+            );
+        });
+
+      // ================== CRUD ALAMAT ===================
+      function loadData() {
+        fetch("php/alamat_crud.php?action=read")
+          .then((res) => res.json())
+          .then((data) => {
+            let tbody = document.querySelector("#tabelAlamat tbody");
+            tbody.innerHTML = "";
+            data.forEach((item, i) => {
+              const row = document.createElement("tr");
+              row.innerHTML = `
+                <td>${item.id}</td>
+                <td>${item.provinsi || "-"}</td>
+                <td>${item.kabupaten || "-"}</td>
+                <td>${item.kecamatan || "-"}</td>
+                <td>${item.kelurahan || "-"}</td>
+                <td>${item.jalan}</td>
+                <td>${item.tanggal}</td>
+                <td class="aksi">
+                  <button class="edit" onclick="editAlamat(${
+                    item.id
+                  })">✏️ Edit</button>
+                  <button class="delete" onclick="hapusAlamat(${
+                    item.id
+                  })">🗑 Hapus</button>
+                </td>`;
+              row.style.animationDelay = i * 0.05 + "s";
+              tbody.appendChild(row);
+            });
+          });
+      }
+
+      // CREATE / UPDATE
+      document
+        .getElementById("formAlamat")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          let id = document.getElementById("alamat_id").value;
+          let action = id ? "update" : "create";
+
+          fetch("php/alamat_crud.php?action=" + action, {
+            method: "POST",
+            body: new FormData(this),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              alert(data.message);
+              this.reset();
+              document.getElementById("alamat_id").value = "";
+              document.getElementById("btnSimpan").textContent =
+                "💾 Simpan Alamat";
+              loadData();
+            });
+        });
+
+      // EDIT
+      function editAlamat(id) {
+        fetch("php/alamat_crud.php?action=read")
+          .then((res) => res.json())
+          .then((data) => {
+            let item = data.find((x) => x.id == id);
+            if (item) {
+              document.getElementById("alamat_id").value = item.id;
+              document.getElementById("jalan").value = item.jalan;
+              loadProvinsi();
+              setTimeout(() => {
+                document.getElementById("provinsi").value = item.provinsi_id;
+                fetch(
+                  "php/get_data.php?type=kabupaten&provinsi_id=" +
+                    item.provinsi_id
+                )
+                  .then((res) => res.text())
+                  .then((html) => {
+                    document.getElementById("kabupaten").innerHTML = html;
+                    document.getElementById("kabupaten").value =
+                      item.kabupaten_id;
+
+                    fetch(
+                      "php/get_data.php?type=kecamatan&kabupaten_id=" +
+                        item.kabupaten_id
+                    )
+                      .then((res) => res.text())
+                      .then((html2) => {
+                        document.getElementById("kecamatan").innerHTML = html2;
+                        document.getElementById("kecamatan").value =
+                          item.kecamatan_id;
+
+                        fetch(
+                          "php/get_data.php?type=kelurahan&kecamatan_id=" +
+                            item.kecamatan_id
+                        )
+                          .then((res) => res.text())
+                          .then((html3) => {
+                            document.getElementById("kelurahan").innerHTML =
+                              html3;
+                            document.getElementById("kelurahan").value =
+                              item.kelurahan_id;
+                          });
+                      });
+                  });
+              }, 300);
+              document.getElementById("btnSimpan").textContent =
+                "✏️ Update Alamat";
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          });
+      }
+
+      // DELETE
+      function hapusAlamat(id) {
+        if (confirm("Yakin ingin menghapus alamat ini?")) {
+          fetch("php/alamat_crud.php?action=delete", {
+            method: "POST",
+            body: new URLSearchParams({ id }),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              alert(data.message);
+              loadData();
+            });
+        }
+      }
+
+      // ================== FILTER PENCARIAN ===================
+      document
+        .getElementById("searchBox")
+        .addEventListener("keyup", function () {
+          let filter = this.value.toLowerCase();
+          let rows = document.querySelectorAll("#tabelAlamat tbody tr");
+          rows.forEach((row) => {
+            let text = row.textContent.toLowerCase();
+            row.style.display = text.includes(filter) ? "" : "none";
+          });
+        });
+    </script>
+    <script>
+      const canvas = document.getElementById("particles");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      for (let i = 0; i < 100; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 2 + 1,
+          dx: (Math.random() - 0.5) * 1,
+          dy: (Math.random() - 0.5) * 1,
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          // 👉 Tambahkan di sini:
+          ctx.fillStyle = ["#ffffff", "#80d8ff", "#00b0ff"][
+            Math.floor(Math.random() * 3)
+          ];
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          p.x += p.dx;
+          p.y += p.dy;
+
+          if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+          if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+        });
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    </script>
+  </body>
+</html>

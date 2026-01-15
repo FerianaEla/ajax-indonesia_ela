@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Beranda - Data Wilayah Indonesia</title>
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background: url("img/bg-indonesia.jpg") no-repeat center center fixed;
+        background-size: cover;
+        position: relative;
+      }
+
+      /* === CANVAS PARTIKEL === */
+      #particles,
+      #shootingStars {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      #particles {
+        z-index: 0;
+      }
+
+      #shootingStars {
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      /* === AURORA === */
+      .aurora {
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        top: -50%;
+        left: -50%;
+        background: radial-gradient(
+            circle at 30% 50%,
+            rgba(255, 255, 255, 0.07),
+            transparent 70%
+          ),
+          radial-gradient(
+            circle at 70% 50%,
+            rgba(255, 255, 255, 0.05),
+            transparent 70%
+          ),
+          radial-gradient(
+            circle at 50% 30%,
+            rgba(255, 255, 255, 0.08),
+            transparent 70%
+          );
+        animation: moveAurora 40s linear infinite alternate;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      @keyframes moveAurora {
+        0% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        100% {
+          transform: translate(80px, -50px) rotate(10deg);
+        }
+      }
+
+      /* === KOTAK GLASS MODERN === */
+      .overlay-box {
+        position: relative;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 25px;
+        padding: 45px 60px;
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.25);
+        backdrop-filter: blur(20px);
+        max-width: 720px;
+        width: 90%;
+        z-index: 2;
+        overflow: hidden;
+        opacity: 0;
+        transform: translateY(80px);
+        animation: slideUp 1.2s ease-out forwards;
+      }
+
+      /* === ISI DI DALAM KOTAK === */
+      .overlay-content {
+        animation: floating 6s ease-in-out infinite 1.5s;
+      }
+
+      /* === GARIS CAHAYA DI TEPI KOTAK === */
+      .overlay-box::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 25px;
+        padding: 2px;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 183, 255, 0.6),
+          rgba(255, 255, 255, 0.2),
+          rgba(0, 128, 255, 0.4)
+        );
+        -webkit-mask: linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        animation: borderGlow 6s linear infinite;
+      }
+
+      @keyframes borderGlow {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      /* === ANIMASI MUNCUL === */
+      @keyframes slideUp {
+        0% {
+          opacity: 0;
+          transform: translateY(100px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* === ANIMASI MENGAPUNG === */
+      @keyframes floating {
+        0% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-15px);
+        }
+        100% {
+          transform: translateY(0);
+        }
+      }
+
+      /* === TEKS MENGETIK === */
+      h1 {
+        position: relative;
+        color: #f5f6fa;
+        margin-bottom: 20px;
+        font-weight: 700;
+        overflow: hidden;
+        border-right: 3px solid #00b0ff;
+        white-space: nowrap;
+        animation: typing 8s steps(40, end) infinite alternate,
+          blink 0.7s step-end infinite;
+        text-align: center;
+        width: fit-content;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      @keyframes typing {
+        from {
+          width: 0;
+        }
+        to {
+          width: 100%;
+        }
+      }
+
+      @keyframes blink {
+        50% {
+          border-color: transparent;
+        }
+      }
+
+      /* === GAMBAR INDONESIA === */
+      .indonesia-img {
+        width: 240px;
+        height: auto;
+        margin-bottom: 25px;
+        border-radius: 12px;
+        box-shadow: 0 0 25px rgba(0, 183, 255, 0.4);
+        animation: fadeInImg 2s ease-out 1.5s forwards,
+          floating 6s ease-in-out infinite 2s;
+        opacity: 0;
+        transition: transform 0.5s ease, box-shadow 0.5s ease, filter 0.5s ease;
+        transform-style: preserve-3d;
+        perspective: 800px;
+      }
+
+      /* ✨ Efek timbul + rotasi 3D saat hover */
+      .indonesia-img:hover {
+        transform: translateY(-12px) scale(1.08) rotateY(8deg);
+        box-shadow: 0 20px 50px rgba(0, 183, 255, 0.6),
+          0 0 40px rgba(0, 200, 255, 0.3);
+        filter: brightness(1.2);
+      }
+
+      @keyframes fadeInImg {
+        to {
+          opacity: 1;
+        }
+      }
+
+      p {
+        color: #100f0f;
+        font-size: 16px;
+        margin-bottom: 25px;
+        opacity: 0;
+        animation: fadeInText 1.8s ease-out 1s forwards;
+      }
+
+      @keyframes fadeInText {
+        to {
+          opacity: 1;
+        }
+      }
+
+      a {
+        display: inline-block;
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #00b0ff, #4dd0e1);
+        color: white;
+        text-decoration: none;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: background 0.3s, transform 0.2s;
+        opacity: 0;
+        animation: fadeInBtn 2s ease-out 1.8s forwards;
+      }
+
+      a:hover {
+        background: linear-gradient(135deg, #0078cc, #00bcd4);
+        transform: translateY(-3px);
+      }
+
+      @keyframes fadeInBtn {
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <canvas id="particles"></canvas>
+    <canvas id="shootingStars"></canvas>
+    <div class="aurora"></div>
+
+    <div class="overlay-box">
+      <div class="overlay-content">
+        <h1>Data Wilayah Indonesia</h1>
+        <img src="img/prof.jpg" alt="Peta Indonesia" class="indonesia-img" />
+        <p>
+          Gunakan halaman ini untuk memilih Provinsi, Kabupaten, Distrik, dan
+          Desa secara dinamis.
+        </p>
+        <a href="alamat.html">Ayo Telusuri</a>
+      </div>
+    </div>
+
+    <script>
+      // === ANIMASI PARTIKEL ===
+      const canvas = document.getElementById("particles");
+      const ctx = canvas.getContext("2d");
+      let particlesArray = [];
+      const numParticles = 120;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      class Particle {
+        constructor() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 2 + 0.5;
+          this.speedX = Math.random() * 0.6 - 0.3;
+          this.speedY = Math.random() * 0.6 - 0.3;
+        }
+        update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+          if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+          if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = ["#ffffff", "#80d8ff", "#00b0ff"][
+            Math.floor(Math.random() * 3)
+          ];
+          ctx.fill();
+        }
+      }
+
+      function initParticles() {
+        particlesArray = [];
+        for (let i = 0; i < numParticles; i++) {
+          particlesArray.push(new Particle());
+        }
+      }
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particlesArray.forEach((p) => {
+          p.update();
+          p.draw();
+        });
+        requestAnimationFrame(animateParticles);
+      }
+
+      initParticles();
+      animateParticles();
+
+      // === ANIMASI BINTANG JATUH ===
+      const starCanvas = document.getElementById("shootingStars");
+      const starCtx = starCanvas.getContext("2d");
+      function resizeStars() {
+        starCanvas.width = window.innerWidth;
+        starCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeStars);
+      resizeStars();
+
+      const stars = [];
+      class ShootingStar {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.x = Math.random() * window.innerWidth;
+          this.y = Math.random() * window.innerHeight * 0.5;
+          this.len = Math.random() * 200 + 80;
+          this.speed = Math.random() * 10 + 6;
+          this.angle = Math.PI / 4;
+          this.alpha = 1;
+          this.fade = Math.random() * 0.015 + 0.008;
+        }
+        update() {
+          this.x += this.speed * Math.cos(this.angle);
+          this.y += this.speed * Math.sin(this.angle);
+          this.alpha -= this.fade;
+          if (this.alpha <= 0) this.reset();
+        }
+        draw() {
+          const grad = starCtx.createLinearGradient(
+            this.x,
+            this.y,
+            this.x - this.len,
+            this.y - this.len
+          );
+          grad.addColorStop(0, `rgba(255,255,255,${this.alpha})`);
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+          starCtx.strokeStyle = grad;
+          starCtx.lineWidth = 2;
+          starCtx.beginPath();
+          starCtx.moveTo(this.x, this.y);
+          starCtx.lineTo(this.x - this.len, this.y - this.len);
+          starCtx.stroke();
+        }
+      }
+
+      for (let i = 0; i < 8; i++) stars.push(new ShootingStar());
+
+      function animateStars() {
+        starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+        for (const s of stars) {
+          s.update();
+          s.draw();
+        }
+        requestAnimationFrame(animateStars);
+      }
+
+      animateStars();
+    </script>
+  </body>
+</html>
